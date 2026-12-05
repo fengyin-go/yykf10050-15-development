@@ -201,6 +201,38 @@ h2 {
   outline: 3px solid #ab6e29;
   outline-offset: 3px;
 }
+/* 纠错反馈-人工标签批量办理 */
+.fb-panel { margin-top: 18px; background: #fff; border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+.fb-head h3 { margin: 0 0 4px; }
+.fb-tip { color: var(--muted); font-size: 12px; margin: 0 0 12px; }
+.fb-toolbar { display: flex; gap: 14px; align-items: flex-end; flex-wrap: wrap; margin: 12px 0; }
+.fb-field span { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+.fb-field select, .fb-field input { padding: 6px 10px; border: 1px solid var(--border); border-radius: 6px; font: inherit; }
+.fb-meta { font-size: 12px; color: var(--muted); }
+.fb-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+.fb-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fbfcfd; }
+.fb-card h4 { margin: 0 0 8px; font-size: 14px; }
+.fb-create { margin-bottom: 4px; }
+.fb-create summary { cursor: pointer; font-size: 13px; color: var(--brand); }
+.fb-form { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.fb-form input, .fb-form select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; min-width: 0; }
+.fb-intake-row { display: flex; gap: 6px; margin-bottom: 6px; flex-wrap: wrap; align-items: center; }
+.fb-intake-row input, .fb-intake-row select { padding: 6px 8px; border: 1px solid var(--border); border-radius: 6px; font: inherit; min-width: 0; }
+.fb-intake-row input { max-width: 130px; }
+.fb-abstain { display: flex; align-items: center; gap: 4px; font-size: 12px; color: var(--muted); }
+.fb-actions { display: flex; gap: 8px; margin-top: 8px; }
+.fb-results { margin: 8px 0 0; padding-left: 18px; font-size: 12px; }
+.fb-message { font-size: 12px; margin: 8px 0 0; }
+.bad { color: #b42318; }
+.fb-receipt { margin-top: 8px; padding: 8px; border: 1px dashed var(--brand); border-radius: 6px; font-size: 12px; }
+.fb-receipt p { margin: 2px 0; }
+.fb-rounds { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 12px; margin-top: 12px; }
+.fb-round { border: 1px solid var(--border); border-radius: 8px; padding: 12px; }
+.fb-badge { font-size: 11px; border-radius: 999px; padding: 2px 8px; background: #e2e8f0; margin-left: 8px; }
+.fb-badge.bad { background: #fee2e2; color: #b42318; }
+.fb-line { font-size: 12px; margin: 6px 0; }
+.fb-chip { display: inline-block; background: #eef2f6; border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
+.fb-muted { color: var(--muted); }
 @media (max-width: 720px) {
   .app-shell {
     display: block;

@@ -77,3 +77,32 @@ npm run dev
 - 各模块的校验和状态流转位于对应的服务文件中。
 - 列表接口统一返回 `{ items, total, page, size }`，动作接口统一返回 `{ ok, message }`。
 - 状态流转只允许在 `app/services` 里改，路由层不做业务判断。
+
+## 纠错反馈：人工标签批量办理
+
+纠错反馈在通用状态流转之外，提供人工标签的批量办理入口（`app/routers/feedback.py`，
+业务规则全部在 `app/services/feedback.py`）：
+
+| 接口 | 用途 |
+| --- | --- |
+| `POST /api/feedback/labels/batch` | 一次提交多条意见，逐条核对原文版本与复核人后接收 |
+| `POST /api/feedback/{id}/reviewers` | 登记复核人名单（收到意见后不可再调整） |
+| `POST /api/feedback/{id}/versions` | 登记新的原文版本，文本身份不变 |
+| `POST /api/feedback/{id}/adoptions` | 训练登记（采用）：计票满足条件则开具小票并把标签落入训练样本 |
+| `POST /api/feedback/{id}/adjudications` | 对某版本的实质分歧做裁定 |
+| `GET /api/feedback/{id}/rounds` | 各版本计票轮次：票源、待收、弃权、分歧、裁定、小票 |
+| `GET /api/feedback/receipts/{小票号}` | 核对小票，历史合法开具的小票始终返回当时的票源 |
+| `GET /api/feedback/sample-receipts/{样本编号}` | 训练样本按关联小票校验实际取得的票源 |
+
+办理规则：
+
+- 评审标签按（文本身份, 原文版本）计票，异版意见不增加本轮票数；
+- 同一复核人重复提交同一签字只记一次，同一复核人同一版本只保留一条有效意见；
+- 至少两份一致且无未裁定的实质反对才具备采用资格；
+- 未提交意见的复核人不阻塞采用，可稍后补交或明确弃权（待收意见能接续）；
+- 迟到分歧保留处理机会：到达后暂停新的采用，已合法开具的小票保留原票源；
+- 分歧须先裁定，裁定后按同一文本身份继续办理，只可采用裁定对应的一条标签；
+- 采用开具的小票记录票源（复核人+签字），训练样本凭小票号核对票源。
+
+前端在纠错反馈页内嵌「人工标签批量办理」面板（`frontend/src/views/FeedbackLabelsPanel.vue`），
+覆盖批量提交、训练登记、裁定、版本登记与小票核对。

@@ -1,6 +1,15 @@
 import { request } from './client'
 import { moduleMeta } from '@/data/modules'
-import type { ActionResult, EntryRow, OverviewResult, PageResult } from '@/data/types'
+import type {
+  ActionResult,
+  EntryRow,
+  FeedbackRoundsView,
+  LabelIntakeItem,
+  OverviewResult,
+  PageResult,
+  ReceiptCheck,
+  SampleReceiptCheck,
+} from '@/data/types'
 
 export { moduleMeta }
 
@@ -66,5 +75,56 @@ export async function downloadEntries(
 export async function loadOverview(): Promise<OverviewResult> {
   const response = await request('/api/overview')
   if (!response.ok) throw new Error('运营概览读取失败')
+  return await response.json()
+}
+
+/* ---------- 纠错反馈：人工标签批量办理 ---------- */
+
+async function postFeedback(path: string, body: unknown): Promise<ActionResult> {
+  const response = await request(path, { method: 'POST', body: JSON.stringify(body) })
+  return await response.json()
+}
+
+export function intakeFeedbackLabels(items: LabelIntakeItem[]): Promise<ActionResult> {
+  return postFeedback('/api/feedback/labels/batch', { items })
+}
+
+export function setFeedbackReviewers(id: number, reviewers: string): Promise<ActionResult> {
+  return postFeedback(`/api/feedback/${id}/reviewers`, { 复核人: reviewers })
+}
+
+export function registerFeedbackVersion(id: number, version: string, note: string): Promise<ActionResult> {
+  return postFeedback(`/api/feedback/${id}/versions`, { 版本: version, 说明: note })
+}
+
+export function proposeFeedbackAdoption(
+  id: number,
+  payload: { 版本: string; 标签: string; 样本编号: string; 训练员: string },
+): Promise<ActionResult> {
+  return postFeedback(`/api/feedback/${id}/adoptions`, payload)
+}
+
+export function adjudicateFeedback(
+  id: number,
+  payload: { 版本: string; 裁定标签: string; 裁定人: string; 说明: string },
+): Promise<ActionResult> {
+  return postFeedback(`/api/feedback/${id}/adjudications`, payload)
+}
+
+export async function loadFeedbackRounds(id: number): Promise<FeedbackRoundsView> {
+  const response = await request(`/api/feedback/${id}/rounds`)
+  if (!response.ok) throw new Error('标签办理进度读取失败')
+  return await response.json()
+}
+
+export async function checkFeedbackReceipt(receiptNo: string): Promise<ReceiptCheck> {
+  const response = await request(`/api/feedback/receipts/${encodeURIComponent(receiptNo)}`)
+  if (!response.ok) throw new Error(`小票${receiptNo}不存在`)
+  return await response.json()
+}
+
+export async function checkSampleReceipt(sampleNo: string): Promise<SampleReceiptCheck> {
+  const response = await request(`/api/feedback/sample-receipts/${encodeURIComponent(sampleNo)}`)
+  if (!response.ok) throw new Error(`样本${sampleNo}未关联小票或不存在`)
   return await response.json()
 }
